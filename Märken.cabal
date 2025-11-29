@@ -1,0 +1,41 @@
+cabal-version:       2.2
+
+name:                Märken
+version:             0.1.0.0
+-- synopsis:
+-- description:
+homepage:            https://github.com/ahenricsson/Märken#readme
+license:             BSD-3-Clause
+license-file:        LICENSE
+author:              Anders Henricsson
+maintainer:          anders@ahenricsson.se
+copyright:           2025 Anders Henricsson
+category:            Web
+build-type:          Simple
+extra-source-files:  README.md
+                     CHANGELOG.md
+
+executable Märken
+  hs-source-dirs:      src
+  main-is:             Main.hs
+  default-language:    Haskell2010
+  default-extensions:  OverloadedStrings
+  build-depends:       
+      base >= 4.7 && < 5
+    , data-default
+    , monomer ^>=1.6
+    , bytestring ^>=0.11
+    , text ^>=2.0.2
+    , text-show ^>=3.10.5
+    , lens
+    , HPDF
+    , binary
+  ghc-options:         -Wall
+                       -Wcompat
+                       -Widentities
+                       -Wincomplete-record-updates
+                       -Wincomplete-uni-patterns
+                       -Wmissing-export-lists
+                       -Wmissing-home-modules
+                       -Wpartial-fields
+                       -Wredundant-constraints
