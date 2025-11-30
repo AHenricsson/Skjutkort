@@ -50,7 +50,7 @@ data AppEvent =
   | SetCard Int
   | SetLane Int
   | SetDicipline Text
-  | SetDirectory FilePath -- Should be FilePath
+  | SetDirectory FilePath
   | MakePDF
   | FinishedPDF
   deriving (Eq, Show)
@@ -92,7 +92,6 @@ buildUI wenv model = widgetTree where
                 numericFieldV (model ^. chosenCardNr) (\n -> SetCard n)
             ],
             spacer
-            --label $ showt (model ^. card_data)
         ] `styleBasic` [padding 10]]
 
 handleEvent
@@ -110,7 +109,7 @@ handleEvent wenv node model event = case event of
     MakePDF -> [Task  $ do
         shotB <- B.readFile "Shot.MLD" -- Är det rätt sorts monad här?
         let rect = PDFRect 0 0 596 843
-            cards = runGet deserialiseShotMLD shotB -- TODO: fixa bug när kortet är tomt
+            cards = runGet deserialiseShotMLD shotB
         Right timesRoman <- mkStdFont Times_Roman
         runPdf ("testGUI.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
             myDocument timesRoman (cards!!0)
@@ -121,7 +120,7 @@ createPDF :: AppEvent -> IO AppEvent
 createPDF _ = do
     shotB <- B.readFile "Shot.MLD" -- Är det rätt sorts monad här?
     let rect = PDFRect 0 0 596 843
-        cards = runGet deserialiseShotMLD shotB -- TODO: fixa bug när kortet är tomt
+        cards = runGet deserialiseShotMLD shotB
     Right timesRoman <- mkStdFont Times_Roman
     runPdf ("testGUI.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
         myDocument timesRoman (cards!!0)
@@ -129,30 +128,8 @@ createPDF _ = do
 
 main :: IO ()
 main = do
-    -- expects arguments file, lane, card, dicipline
-    --[file,lane,cardNr,dicipline] <- getArgs
     activeB <- B.readFile "Active.MLD"
-    --shotB <- B.readFile "Shot.MLD"
-    --let activeLanes = runGet deserialiseActive activeB
-        --active5 = activeLanes!!5
-    --print $ (runGet deserialiseActive activeB)!!25
-    --print $ runGet getShot (B.drop 12 shotB)
-    --print $ filter (not . isEmptyShot) (shots (head (runGet deserialiseShotMLD shotB)))
-    --print $ splitByFiveSeries (head (runGet deserialiseShotMLD shotB))
-    --print active5
-    --Right fontData <- readType1Font testFont afm
     Right timesRoman <- mkStdFont Times_Roman
-    --let rect = PDFRect 0 0 596 843
-        --cards = runGet deserialiseShotMLD shotB -- TODO: fixa bug när kortet är tomt
-        --card = cards!!0
-        --fullTargetTestCard = cards!!35
-        --nonEmptyCards = filter (not . isEmptyCard) cards
-    --mapM_ (\(n,card) -> runPdf ("test"++(show n)++".pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do 
-    --runPdf ("test.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do 
-        --myDocument timesRoman card
-    --runPdf ("testFullTarget.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do 
-        --myDocument timesRoman fullTargetTestCard
-    --mapM_ (\(n,card) -> print ((show n) ++ " " ++ (show (isEmptyCard card)) ++ " " ++ (show $ length $ filter (not . isEmptyShot) (shots card)))) (zip [1..] cards)
     startApp model handleEvent buildUI config
     where
         config = [

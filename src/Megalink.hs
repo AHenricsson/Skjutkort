@@ -45,17 +45,8 @@ data Card = Card {
 isEmptyCard :: Card -> Bool
 isEmptyCard card = all isEmptyShot (shots card)
 
---readCard :: Int -> Int -> Card
---readCard lane cardNr = Card lane cardNr 0 []
-        -- From main
-    --shotB <- B.readFile "Shot.MLD"
-        --cards = runGet deserialiseShotMLD shotB -- TODO: fixa bug när kortet är tomt
-
 matchShots :: Card -> [Shot]
 matchShots (Card _ _ _ shots) = filter match shots
-
---series :: Card -> Int -> [Shot]
---series (Card _ _ _ shots) = filter (\shot -> shotNr shot == 1) shots
 
 fiveShotSeries :: Card -> [[Shot]] -- Behöver bryta för serier också
 fiveShotSeries (Card _ _ _ []) = []
@@ -111,12 +102,6 @@ data CardInfo = CardInfo {
     cardInfoData :: B.ByteString
 }
 
---data ActiveCard = ActiveCard {
-    --activeLane :: Int,
-    --activeCardNr :: Int,
-    --activeData :: B.ByteString
---}
-
 deserialiseShotMLD :: Get [Card]
 deserialiseShotMLD = do
     tick <- getInt32be
@@ -161,7 +146,6 @@ getCard = do
 
 getShot :: Get Shot
 getShot = do
-    --shotNr <- getInt32le
     header <- getLazyByteString 3
     x <- getFloatle
     y <- getFloatle
@@ -226,10 +210,6 @@ deserialiseLst getter = do
     --if right Card 
         --then bytes
         --else findCard contents lane (cardNr-1)
-
--- makeCardList :: B.ByteString -> [B.ByteString]
--- makeCardList contents = (cardBytes:rest)
-    -- where (cardBytes, rest) = B.splitAt bytesPerCard contents
 
 bytesPerShot = 81
 bytesPerCard = 4 + 7 + 603*bytesPerShot -- Each card contains 603 shots, and 11 extra bytes
