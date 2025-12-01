@@ -63,7 +63,7 @@ buildUI
     -> WidgetNode AppModel AppEvent
 buildUI wenv model = widgetTree where
     widgetTree = hstack [vstack [
-            label "Hello World! This is the label on the widgetTree vstack",
+            label "Generera skjutkort för märken.",
             spacer,
             hstack [
                 label $ "Lane:" <> showt (model ^. chosenLane),
@@ -107,9 +107,7 @@ handleEvent wenv node model event = case event of
     SetLane lane -> [Model (model & chosenLane .~ lane)]
     SetDicipline dicipline -> [Model (model & chosenDicipline .~ dicipline)]
     MakePDF -> [Task  $ do
-        --shotB <- B.readFile "Shot.MLD" -- Är det rätt sorts monad här?
         let rect = PDFRect 0 0 596 843
-            --cards = runGet deserialiseShotMLD shotB
         card <- readCard "Card.MLD" "Shot.MLD" (model ^. chosenLane) (model ^. chosenCardNr)
         Right timesRoman <- mkStdFont Times_Roman
         runPdf ("testGUI3.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
