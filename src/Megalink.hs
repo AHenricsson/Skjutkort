@@ -14,6 +14,7 @@ module Megalink
   , y
   , integerScore
   , shotNr
+  , readCard
   ) where
 
 import qualified Data.ByteString.Lazy as B
@@ -32,6 +33,7 @@ import Data.Binary.Get
   , isEmpty
   , runGet)
 import Data.Int
+import Data.Maybe
 import GHC.Float
 import TextShow
 
@@ -106,7 +108,7 @@ deserialiseShotMLD :: Get [Card]
 deserialiseShotMLD = do
     tick <- getInt32be
     header <- getWord32be
-    shots <- deserialiseLst getCard
+    shots <- deserialiseLst $ getCard 999 999
     return shots
 
 deserialiseCardMLD :: Get [CardInfo]
@@ -120,11 +122,19 @@ readCard cardFile shotFile lane cardNr = do
     cardBytes <- B.readFile cardFile
     shotsBytes <- B.readFile shotFile -- TODO: Äter det här onödigt mycket minne?
     let 
-        cardInfo = runGet getCardInfo cardBytes
+        cardMLD = runGet deserialiseCardMLD cardBytes
+        cardInfo = fromJust $ find (\cardInfo -> cardInfoCardNr cardInfo == cardNr && cardInfoLane cardInfo == lane) cardMLD -- TODO: Hantara att detta kan vara Nothing
         offset = 8 + bytesPerCard * (cardInfoPos cardInfo)
         shotBytes = B.take (fromIntegral bytesPerCard) $ B.drop (fromIntegral offset) $ shotsBytes -- TODO: Äter det här onödigt mycket minne?
-        shots = runGet getCard shotBytes
-    return $ Card lane cardNr 0 []
+    return $ runGet (getCard lane cardNr) shotBytes
+
+--findCard :: [CardInfo] -> Int -> Int -> Maybe Card
+--findCard cards cardNr laneNr = 
+    --let cardInfo = find (\cardInfo -> cardInfoCardNr cardInfo == cardNr && cardInfoLane cardInfo == laneNr) cards
+    --in case cardInfo of
+        --Nothing -> Nothing
+        --Just cardInfo -> Just $ Card (cardInfoLane cardInfo) (cardInfoCardNr cardInfo) (cardInfoPos cardInfo) (cardInfoData cardInfo)
+
 
 getCardInfo :: Get CardInfo
 getCardInfo = do
@@ -135,10 +145,8 @@ getCardInfo = do
     unknownData <- getLazyByteString 99
     return (CardInfo (fromIntegral lane) (fromIntegral cardNr) (fromIntegral pos) unknownData)
 
-getCard :: Get Card
-getCard = do
-    let lane = 999 -- TODO: fixa
-        cardNr = 999 -- TODO: fixa
+getCard :: Int -> Int -> Get Card
+getCard lane cardNr = do
     eventID <- getInt32be
     shots <- getBddLenLst getShot 603
     padding <- getLazyByteString 7
@@ -204,12 +212,6 @@ deserialiseLst getter = do
             rest <- deserialiseLst getter
             return (v:rest)
 
--- Could be a fold
---findCard :: B.ByteString -> Int -> Int -> B.ByteString
---findCard contents lane cardNr =  -- Pseudokod
-    --if right Card 
-        --then bytes
-        --else findCard contents lane (cardNr-1)
 
 bytesPerShot = 81
 bytesPerCard = 4 + 7 + 603*bytesPerShot -- Each card contains 603 shots, and 11 extra bytes

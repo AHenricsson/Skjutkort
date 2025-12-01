@@ -107,12 +107,13 @@ handleEvent wenv node model event = case event of
     SetLane lane -> [Model (model & chosenLane .~ lane)]
     SetDicipline dicipline -> [Model (model & chosenDicipline .~ dicipline)]
     MakePDF -> [Task  $ do
-        shotB <- B.readFile "Shot.MLD" -- Är det rätt sorts monad här?
+        --shotB <- B.readFile "Shot.MLD" -- Är det rätt sorts monad här?
         let rect = PDFRect 0 0 596 843
-            cards = runGet deserialiseShotMLD shotB
+            --cards = runGet deserialiseShotMLD shotB
+        card <- readCard "Card.MLD" "Shot.MLD" (model ^. chosenLane) (model ^. chosenCardNr)
         Right timesRoman <- mkStdFont Times_Roman
-        runPdf ("testGUI.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
-            myDocument timesRoman (cards!!0)
+        runPdf ("testGUI3.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
+            myDocument timesRoman card
         return FinishedPDF]
     FinishedPDF -> []
 
