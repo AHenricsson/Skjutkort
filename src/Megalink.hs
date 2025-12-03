@@ -3,6 +3,10 @@
 {-# LANGUAGE TemplateHaskell #-}
 module Megalink 
   ( Card
+  , lane
+  , cardNr
+  , eventID
+  , shots
   , Shot
   , CardInfo
   , deserialiseShotMLD
@@ -14,6 +18,8 @@ module Megalink
   , y
   , integerScore
   , shotNr
+  , timestamp
+  , showShortTimestamp
   , readCard
   ) where
 
@@ -77,7 +83,7 @@ data Shot = Shot {
     integerScore :: Int, -- Not part of file format
     temperature :: Int32,
     shotNumber :: Int32,
-    timestamp :: B.ByteString, -- TODO: add timestamp format
+    timestamp :: Timestamp, -- TODO: add timestamp format
     time :: Int32, -- In hundreths of something?
     match :: Bool, -- encoded in file as 01 01 = sighters, 02 02 = match
     pressure :: (Int8, Int8, Int8, Int8),
@@ -103,6 +109,46 @@ data CardInfo = CardInfo {
     cardInfoPos :: Int,
     cardInfoData :: B.ByteString
 }
+
+data Timestamp = Timestamp {
+    year :: Int,
+    month :: Int,
+    day :: Int,
+    hour :: Int,
+    minute :: Int,
+    second :: Int,
+    centisecond :: Int
+} deriving (Eq)
+
+leadingZero :: Int -> String
+leadingZero x = if x < 10 then "0" ++ show x else show x
+
+instance Show Timestamp where
+    show (Timestamp year month day hour minute second centisecond) = 
+        show year ++ "-" ++ leadingZero month ++ "-" ++ leadingZero day ++ " " ++ leadingZero hour ++ ":" ++ leadingZero minute ++ ":" ++ leadingZero second ++ "." ++ show centisecond
+
+showShortTimestamp (Timestamp year month day hour minute second centisecond) = 
+        show year ++ "-" ++ leadingZero month ++ "-" ++ leadingZero day ++ " " ++ leadingZero hour ++ ":" ++ leadingZero minute ++ ":" ++ leadingZero second
+
+getTimestamp :: Get Timestamp
+getTimestamp = do
+    yy1 <- getInt8
+    yy2 <- getInt8
+    let year = (fromIntegral yy1) * 100 + (fromIntegral yy2)
+    month <- getInt8
+    day <- getInt8
+    hour <- getInt8
+    minute <- getInt8
+    second <- getInt8
+    centisecond <- getInt8
+    return $ Timestamp 
+        (fromIntegral year)
+        (fromIntegral month) 
+        (fromIntegral day) 
+        (fromIntegral hour)
+        (fromIntegral minute)
+        (fromIntegral second)
+        (fromIntegral centisecond)
 
 deserialiseShotMLD :: Get [Card]
 deserialiseShotMLD = do
@@ -164,7 +210,7 @@ getShot = do
     unknown <- getLazyByteString 2
     temperature <- getInt32le
     shotNumber <- getInt32le
-    timestamp <- getLazyByteString 8
+    timestamp <- getTimestamp
     time <- getInt32le
     matchData <- getWord16be
     let match = matchData == 0x0202
@@ -181,7 +227,7 @@ getShot = do
     return $ Shot (fromIntegral shotNumber) (float2Double x) (float2Double y) (float2Double d) hundredth decimalScore integerScore temperature shotNumber timestamp time match (pressureA,pressureB,pressureC,pressureD) targetNumber feed hypCardNr shotData
 
 isEmptyShot :: Shot -> Bool
-isEmptyShot shot = shot == Shot {shotNr = 0, x = 0.0, y = 0.0, d = 0.0, hundredth = 0, decimalScore = 0, integerScore = 0, temperature = 0, shotNumber = 0, timestamp = "\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL", time = 0, match = False, pressure = (0,0,0,0), targetNumber = 0, feed = 0, hypCardNR = 0, shotData = "\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL"}
+isEmptyShot shot = shot == Shot {shotNr = 0, x = 0.0, y = 0.0, d = 0.0, hundredth = 0, decimalScore = 0, integerScore = 0, temperature = 0, shotNumber = 0, timestamp = Timestamp 0 0 0 0 0 0 0, time = 0, match = False, pressure = (0,0,0,0), targetNumber = 0, feed = 0, hypCardNR = 0, shotData = "\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL"}
 
 getActive :: Get Active
 getActive = Active <$> getInt32le <*> getInt16le <*> getInt32le <*> getInt32le <*> (getLazyByteString 14)

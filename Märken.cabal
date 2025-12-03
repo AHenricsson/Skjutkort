@@ -30,6 +30,7 @@ executable Märken
     , lens
     , HPDF
     , binary
+    , time
   ghc-options:         -Wall
                        -Wcompat
                        -Widentities

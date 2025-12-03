@@ -22,6 +22,7 @@ import Data.Binary.Get
   , isEmpty
   , runGet)
 import Data.Int
+import Data.Time.Clock
 import GHC.Float
 import TextShow
 import Monomer
@@ -109,20 +110,22 @@ handleEvent wenv node model event = case event of
     MakePDF -> [Task  $ do
         let rect = PDFRect 0 0 596 843
         card <- readCard "Card.MLD" "Shot.MLD" (model ^. chosenLane) (model ^. chosenCardNr)
+        currentTime <- getCurrentTime
         Right timesRoman <- mkStdFont Times_Roman
         runPdf ("testGUI3.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
-            myDocument timesRoman card
+            myDocument timesRoman currentTime card
         return FinishedPDF]
     FinishedPDF -> []
 
 createPDF :: AppEvent -> IO AppEvent
 createPDF _ = do
     shotB <- B.readFile "Shot.MLD" -- Är det rätt sorts monad här?
+    currentTime <- getCurrentTime
     let rect = PDFRect 0 0 596 843
         cards = runGet deserialiseShotMLD shotB
     Right timesRoman <- mkStdFont Times_Roman
     runPdf ("testGUI.pdf") (standardDocInfo { author="Märkesverktyg", compressed = False}) rect $ do
-        myDocument timesRoman (cards!!0)
+        myDocument timesRoman currentTime (cards!!0)
     return FinishedPDF
 
 main :: IO ()

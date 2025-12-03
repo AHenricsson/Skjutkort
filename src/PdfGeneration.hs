@@ -25,6 +25,8 @@ import Data.Binary.Get
   , isEmpty
   , runGet)
 import Data.Int
+import Data.Time.Clock
+import Data.Time.Format
 import GHC.Float
 import TextShow
 import Monomer
@@ -51,25 +53,29 @@ calibre = 4.5
 pxPerMilimetre = 596/210
 
 --myDocument :: PDFFont -> Card -> PDF ()
-myDocument fontFamily card = do
+myDocument fontFamily currentTime card = do
     newSection ("Section") Nothing Nothing $ do
       newSection ("Subsection") Nothing Nothing $ do
-        createPages fontFamily (map (filter (not . isEmptyShot)) $ concat (splitByFiveSeries card))
+        createPages fontFamily (map (filter (not . isEmptyShot))  $ concat (splitByFiveSeries card)) card $ currentTime
 
---createPages :: PDFFont -> [[Shot]] -> PDF ()
-createPages _ [] = return ()
-createPages font series = do
+createPages :: AnyFont -> [[Shot]] -> Card -> UTCTime -> PDF ()
+createPages _ [] _ _ = return ()
+createPages font series card currentTime = do
     page <- addPage Nothing
-    -- TODO: Fixa denna
-    createPageContent page (take 8 series) font
-    createPages font (drop 8 series)
+    createPageContent page (take 8 series) card font currentTime
+    createPages font (drop 8 series) card currentTime
 
 --createPageContent :: PDFReference PDFPage -> [[Shot]] -> PDFFont -> PDF ()
-createPageContent page series fontFamily = drawWithPage page $ do
+createPageContent page series card fontFamily currentTime = drawWithPage page $ do
     let font = PDFFont fontFamily 20
     setWidth 0.5
     strokeColor PDF.black
-    drawText $ PDF.text font 298 800 "Test"
+    drawText $ PDF.text font 20 825 $ pack $ "Utskrivet: "
+    drawText $ PDF.text font 20 805 $ pack $ (take 16 $ show currentTime)
+    drawText $ PDF.text font 215 815 $ pack $ "Tavla: " ++ (show $ lane card) ++ " Skjutkort: " ++ (show $ cardNr card)
+    --drawText $ PDF.text font 260 815 $ "Skjutkort "
+    drawText $ PDF.text font 410 825 $ pack $ (showShortTimestamp $ timestamp $ head $ shots card)
+    drawText $ PDF.text font 410 805 $ pack $ (showShortTimestamp $ timestamp $ last $ filter (not . isEmptyShot) $ shots card)
     mapM_ (\n -> PDF.stroke $ Line (0) (200*n) 596 (200*n)) [1..4]
     PDF.stroke $ Line (200) (0) 200 (200*4)
     PDF.stroke $ Line (298) (0) 298 (200*4)
