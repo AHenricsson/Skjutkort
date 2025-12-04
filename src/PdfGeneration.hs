@@ -111,10 +111,10 @@ createSeriesImg fontFamily offset width shots = do
     -- Draw shots
     setStrokeAlpha 0.75
     fillColor shotColour
-    mapM (\shot -> PDF.fill $ Circle (100+(fst offset) + scaleFactor*(x shot)) (100+(snd offset) + scaleFactor*(y shot)) (scaleFactor*4.5)) shots
+    mapM (\shot -> PDF.fill $ Circle (100+(fst offset) + scaleFactor*(x shot)) (100+(snd offset) + scaleFactor*(y shot)) (scaleFactor*calibre*0.5)) shots
     setStrokeAlpha 0.5
     strokeColor PDF.white
-    mapM_ (\shot -> PDF.stroke $ Circle (100+(fst offset) + scaleFactor*(x shot)) (100+(snd offset) + scaleFactor*(y shot)) (scaleFactor*4.5)) shots
+    mapM_ (\shot -> PDF.stroke $ Circle (100+(fst offset) + scaleFactor*(x shot)) (100+(snd offset) + scaleFactor*(y shot)) (scaleFactor*calibre*0.5)) shots
     strokeColor PDF.black
     -- Draw text
     fillColor PDF.black
