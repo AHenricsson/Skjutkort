@@ -5,7 +5,7 @@ version:             0.1.0.0
 -- synopsis:
 -- description:
 homepage:            https://github.com/ahenricsson/Märken#readme
-license:             BSD-3-Clause
+license:             MIT
 license-file:        LICENSE
 author:              Anders Henricsson
 maintainer:          anders@ahenricsson.se
