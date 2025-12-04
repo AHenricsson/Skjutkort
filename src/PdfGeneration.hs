@@ -68,6 +68,7 @@ createPages font series card currentTime = do
 --createPageContent :: PDFReference PDFPage -> [[Shot]] -> PDFFont -> PDF ()
 createPageContent page series card fontFamily currentTime = drawWithPage page $ do
     let font = PDFFont fontFamily 20
+        smallFont = PDFFont fontFamily 12
     setWidth 0.5
     strokeColor PDF.black
     drawText $ PDF.text font 20 825 $ pack $ "Utskrivet: "
@@ -93,6 +94,7 @@ createSeriesImg fontFamily offset width shots = do
         showBlack = ((sqrt 2) * size) > sizeBlack
         shotColour = if showBlack then (PDF.Rgb 0.67 0.67 0.67) else PDF.black
         font = PDFFont fontFamily 20
+        smallFont = PDFFont fontFamily 12
     -- Sighter triangle
     if not $ match $ head shots then do
         --strokeColor PDF.green
@@ -118,8 +120,23 @@ createSeriesImg fontFamily offset width shots = do
     strokeColor PDF.black
     -- Draw text
     fillColor PDF.black
-    --drawText $ PDF.text font ((fst offset)+1) ((snd offset)+10) (pack $ show $ size)
-    mapM_ (\pair -> drawText $ PDF.text font (210+(fst offset)) (180+(snd offset)-((snd pair)*20)) (pack $ (show $ shotNr $ fst pair) ++ ". " ++ (show $ integerScore $ fst pair))) (zip shots [0..(fromIntegral (length shots)-1)])
+    mapM_ (\pair -> 
+        drawText $ 
+            PDF.text 
+            font 
+            (210+(fst offset)) 
+            (180+(snd offset)-((snd pair)*20))
+            (pack $ (show $ shotNr $ fst pair) ++ ". " ++ (show $ integerScore $ fst pair))) 
+        (zip shots [0..(fromIntegral (length shots)-1)])
+    -- Draw Decimal parts
+    mapM_ (\pair -> 
+        drawText $ 
+            PDF.text 
+            smallFont
+            (260+(fst offset)) 
+            (180+(snd offset)-((snd pair)*20))
+            (pack $ " (" ++ (show $ integerScore $ fst pair) ++ "," ++  (show $ decimalPart $ fst pair) ++ ")")) 
+        (zip shots [0..(fromIntegral (length shots)-1)])
     PDF.stroke $ Line (210+(fst offset)) (180+(snd offset)-(fromIntegral (length shots) * 20)+5) (210+(fst offset) + 98 - 20) (180+(snd offset) - (fromIntegral (length shots) * 20)+5)
     -- Draw final score
     -- TODO: Make bold

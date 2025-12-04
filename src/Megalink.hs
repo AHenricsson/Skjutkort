@@ -21,6 +21,8 @@ module Megalink
   , timestamp
   , showShortTimestamp
   , readCard
+  , decimalScore
+  , decimalPart
   ) where
 
 import qualified Data.ByteString.Lazy as B
@@ -94,6 +96,9 @@ data Shot = Shot {
     hypCardNR :: Int8,
     shotData :: B.ByteString
 } deriving (Eq, Show)
+
+decimalPart :: Shot -> Int
+decimalPart shot = (fromIntegral $ decimalScore shot) - 10*(integerScore shot)
 
 data Active = Active {
     activeLane :: !Int32,
