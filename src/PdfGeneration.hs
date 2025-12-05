@@ -163,7 +163,7 @@ createSeriesImg fontFamily offset width shots = do
             smallFont
             (260+(fst offset)) 
             (180+(snd offset)-((snd pair)*20))
-            (pack $ " (" ++ (show $ integerScore $ fst pair) ++ "," ++  (show $ decimalPart $ fst pair) ++ ")")) 
+            (pack $ " (" ++ (show $ decimalScore $ fst pair) ++ ")")) 
         (zip shots [0..(fromIntegral (length shots)-1)])
     PDF.stroke $ Line (210+(fst offset)) (180+(snd offset)-(fromIntegral (length shots) * 20)+5) (210+(fst offset) + 98 - 20) (180+(snd offset) - (fromIntegral (length shots) * 20)+5)
     -- Draw final score
@@ -175,7 +175,6 @@ seriesOffset :: Int -> (PDFFloat,PDFFloat)
 seriesOffset n = [(0,600),(298,600),(0,400),(298,400),(0,200),(298,200),(0,0),(298,0)]!!(n-1)
 
 boxSizemm :: [Shot] -> PDFFloat
---boxSizemm shots = 2 + calibre + (2 * (maximum $ map (\shot -> max (abs $ x shot) (abs $ y shot)) shots))
 boxSizemm shots = 2 * (1 + calibre + (maximum $ map (\shot -> max (abs $ x shot) (abs $ y shot)) shots))
 
 märke :: String -> Int -> Text

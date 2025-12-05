@@ -246,7 +246,7 @@ getShot = do
     return $ Shot (fromIntegral shotNumber) (float2Double x) (float2Double y) (float2Double d) hundredth decimalScore integerScore temperature shotNumber timestamp time match (pressureA,pressureB,pressureC,pressureD) targetNumber feed hypCardNr shotData
 
 isEmptyShot :: Shot -> Bool
-isEmptyShot shot = shot == Shot {shotNr = 0, x = 0.0, y = 0.0, d = 0.0, hundredth = 0, decimalScore = 0, integerScore = 0, temperature = 0, shotNumber = 0, timestamp = Timestamp 0 0 0 0 0 0 0, time = 0, match = False, pressure = (0,0,0,0), targetNumber = 0, feed = 0, hypCardNR = 0, shotData = "\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL"}
+isEmptyShot shot = shot == Shot {shotNr = 0, x = 0.0, y = 0.0, d = 0.0, hundredth = 0, decimalScore = DecimalScore 0, integerScore = 0, temperature = 0, shotNumber = 0, timestamp = Timestamp 0 0 0 0 0 0 0, time = 0, match = False, pressure = (0,0,0,0), targetNumber = 0, feed = 0, hypCardNR = 0, shotData = "\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL\NUL"}
 
 getActive :: Get Active
 getActive = Active <$> getInt32le <*> getInt16le <*> getInt32le <*> getInt32le <*> (getLazyByteString 14)
