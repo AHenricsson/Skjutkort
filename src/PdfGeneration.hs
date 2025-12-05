@@ -41,7 +41,6 @@ import Megalink
 
 -- GUI Stuff
 
-
 seriesPerPage = 8
 rings = map (\n -> 5*n + 0.5) [0..9] -- ring sizes for air rifle target
 inverseRing x =  round $ (50.5 - x)/5  -- ring sizes for air rifle target
@@ -73,7 +72,6 @@ createPages font series card currentTime = do
 drawEnd page card = do
     -- Stub
     return ()
-    
 
 --createPageContent :: PDFReference PDFPage -> [[Shot]] -> PDFFont -> PDF ()
 createPageContent page series card fontFamily currentTime = drawWithPage page $ do
@@ -263,6 +261,7 @@ drawRings fontFamily center size sizePx = do
     -- Partial rings
     if (partialRings /= [])
         then do
+            strokeColor PDF.black -- Will always be black
             PDF.beginPath $ origin + (0 :+ head endpoints)
             moveto $ (realPart origin) :+ ((imagPart origin)+head endpoints)
             arcto (head angles) $ ((fst center):+ (snd center))
