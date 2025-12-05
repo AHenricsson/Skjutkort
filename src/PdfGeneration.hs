@@ -61,29 +61,52 @@ myDocument fontFamily currentTime card = do
 createPages :: AnyFont -> [[Shot]] -> Card -> UTCTime -> PDF ()
 createPages _ [] _ _ = return ()
 createPages font series card currentTime = do
+    let remainder = (drop 8 series)
     page <- addPage Nothing
     createPageContent page (take 8 series) card font currentTime
-    createPages font (drop 8 series) card currentTime
+    createPages font remainder card currentTime
+    -- TODO: Hantera fallet att det är 7 i nästa
+    if remainder == [] && length series == 8 -- Ensure end page is created
+        then createPageContent page [] card font currentTime
+        else return ()
+
+drawEnd page card = do
+    -- Stub
+    return ()
+    
 
 --createPageContent :: PDFReference PDFPage -> [[Shot]] -> PDFFont -> PDF ()
 createPageContent page series card fontFamily currentTime = drawWithPage page $ do
     let font = PDFFont fontFamily 20
         smallFont = PDFFont fontFamily 12
+        nRows = ceiling $ (fromIntegral $ length series) / 2
     setWidth 0.5
     strokeColor PDF.black
+    -- Debug
+    --drawText $ PDF.text font 20 1 $ pack $ show $ length series
+    --drawText $ PDF.text font 60 1 $ pack $ show $ map length series
+    --drawText $ PDF.text font 60 21 $ pack $ show $ series!!2
+    --drawText $ PDF.text font 40 1 $ pack $ show $ nRows
+    -- End debug
     drawText $ PDF.text font 20 825 $ pack $ "Utskrivet: "
     drawText $ PDF.text font 20 805 $ pack $ (take 16 $ show currentTime)
     drawText $ PDF.text font 215 815 $ pack $ "Tavla: " ++ (show $ lane card) ++ " Skjutkort: " ++ (show $ cardNr card)
-    --drawText $ PDF.text font 260 815 $ "Skjutkort "
     drawText $ PDF.text font 410 825 $ pack $ (showShortTimestamp $ timestamp $ head $ shots card)
     drawText $ PDF.text font 410 805 $ pack $ (showShortTimestamp $ timestamp $ last $ filter (not . isEmptyShot) $ shots card)
-    mapM_ (\n -> PDF.stroke $ Line (0) (200*n) 596 (200*n)) [1..4]
-    PDF.stroke $ Line (200) (0) 200 (200*4)
-    PDF.stroke $ Line (298) (0) 298 (200*4)
-    PDF.stroke $ Line (498) (0) 498 (200*4)
-    --fontData <- readFontData "assets/fonts/Roboto-Regular.ttf"
-    --drawText $ PDF.text (PDFFont fontData 20) (500) (500) "Test"
     mapM_ (\(n,s) -> createSeriesImg fontFamily (seriesOffset n) 200 s) $ zip [1..8] series
+    if length series < 8 then do
+        let yOffset = 800 - (200 * (fromIntegral nRows + 1))
+        --drawText $ PDF.text font 20 (2) $ pack $ "End: "
+        drawText $ PDF.text font 20 (yOffset+180) $ pack $ "Totalt: " ++ (show $ totalIntegerScore card)
+        drawText $ PDF.text font 20 (yOffset+160) $ pack $ "Decimalt: " ++ (show $ totalDecimalScore card)
+        drawText $ PDF.text font 20 (yOffset+140) $ pack $ "Guld***: " ++ (show $ length $ filter (\s -> märkeSitt (sum s) == "Guld***") $ map (\s -> map integerScore s) $ concat $ splitByFiveSeries card) -- Inte shots utan ngt annat
+        drawText $ PDF.text font 20 (yOffset+120) $ pack $ "Guld**: " ++ (show $ countAward "Guld**" card)
+        drawText $ PDF.text font 20 (yOffset+100) $ pack $ "Guld*: " ++ (show $ countAward "Guld*" card)
+        drawText $ PDF.text font 20 (yOffset+80) $ pack $ "Guld: " ++ (show $ countAward "Guld" card)
+        drawText $ PDF.text font 20 (yOffset+60) $ pack $ "Silver: " ++ (show $ countAward "Silver" card)
+        drawText $ PDF.text font 20 (yOffset+40) $ pack $ "Brons: " ++ (show $ countAward "Brons" card)
+        drawText $ PDF.text font 20 (yOffset+20) $ pack $ "Musketör: " ++ (show $ countAward "Musketör" card)
+        else return ()
 
 -- TODO: Definiera färger
 --createSeriesImg :: PDFFont -> (PDFFloat,PDFFloat) -> Int -> [Shot] -> PDF.Draw () --Graphics.PDF.Image
@@ -95,6 +118,11 @@ createSeriesImg fontFamily offset width shots = do
         shotColour = if showBlack then (PDF.Rgb 0.67 0.67 0.67) else PDF.black
         font = PDFFont fontFamily 20
         smallFont = PDFFont fontFamily 12
+    -- Draw grid
+    PDF.stroke $ Line 0 (snd offset) 596 (snd offset)
+    PDF.stroke $ Line 0 (snd offset + 200) 596 (snd offset + 200)
+    PDF.stroke $ Line (fst offset) (snd offset) (fst offset) (snd offset + 200)
+    PDF.stroke $ Line (fst offset + 200) (snd offset) (fst offset + 200) (snd offset + 200)
     -- Sighter triangle
     if not $ match $ head shots then do
         --strokeColor PDF.green
@@ -175,6 +203,9 @@ märkeStå score
     | score >= 31 = pack "Brons"
     | score >= 35 = pack "Musketör"
     | otherwise = pack ""
+
+countAward :: Text -> Card -> Int
+countAward award card = length $ filter (\s -> märkeSitt (sum s) == award) $ map (\s -> map integerScore s) $ concat $ splitByFiveSeries card
 
 drawRings fontFamily center size sizePx = do
     let ringsInPx = map (\ring -> ring * sizePx/size) rings

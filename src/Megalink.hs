@@ -23,6 +23,9 @@ module Megalink
   , readCard
   , decimalScore
   , decimalPart
+  , totalIntegerScore
+  , totalDecimalScore
+  , DecimalScore
   ) where
 
 import qualified Data.ByteString.Lazy as B
@@ -58,6 +61,12 @@ isEmptyCard card = all isEmptyShot (shots card)
 matchShots :: Card -> [Shot]
 matchShots (Card _ _ _ shots) = filter match shots
 
+totalIntegerScore :: Card -> Int
+totalIntegerScore (Card _ _ _ shots) = sum $ map integerScore $ filter match shots
+
+totalDecimalScore :: Card -> DecimalScore
+totalDecimalScore (Card _ _ _ shots) = sum $ map decimalScore $ filter match shots
+
 fiveShotSeries :: Card -> [[Shot]] -- Behöver bryta för serier också
 fiveShotSeries (Card _ _ _ []) = []
 fiveShotSeries (Card lane cardNr eventId shots) = (take 5 shots : fiveShotSeries (Card lane cardNr eventId (drop 5 shots)))
@@ -81,7 +90,7 @@ data Shot = Shot {
     d :: Double,
     hundredth :: Int16,
     -- 2 byte unknown
-    decimalScore :: Int32, -- Not part of file format
+    decimalScore :: DecimalScore, -- Not part of file format
     integerScore :: Int, -- Not part of file format
     temperature :: Int32,
     shotNumber :: Int32,
@@ -97,8 +106,21 @@ data Shot = Shot {
     shotData :: B.ByteString
 } deriving (Eq, Show)
 
-decimalPart :: Shot -> Int
-decimalPart shot = (fromIntegral $ decimalScore shot) - 10*(integerScore shot)
+newtype DecimalScore = DecimalScore Int32 deriving (Eq)
+
+instance Show DecimalScore where
+    show (DecimalScore x) = show $ (fromIntegral x) / 10
+
+instance Num DecimalScore where
+    fromInteger x = DecimalScore $ fromInteger x
+    (DecimalScore x) + (DecimalScore y) = DecimalScore $ x + y
+    (DecimalScore x) * (DecimalScore y) = DecimalScore $ x * y
+    (DecimalScore x) - (DecimalScore y) = DecimalScore $ x - y
+    abs (DecimalScore x) = DecimalScore $ abs x
+    signum (DecimalScore x) = DecimalScore $ signum x
+
+--decimalPart :: Shot -> Int
+decimalPart shot = (decimalScore shot) - (fromIntegral $ 10*(integerScore shot))
 
 data Active = Active {
     activeLane :: !Int32,
@@ -210,7 +232,7 @@ getShot = do
     y <- getFloatle
     d <- getFloatle
     hundredth <- getInt16le
-    let decimalScore = ceiling $ abs $ fromIntegral hundredth / 10
+    let decimalScore = DecimalScore $ ceiling $ abs $ fromIntegral hundredth / 10
         integerScore = floor $ abs $ fromIntegral hundredth / 100
     unknown <- getLazyByteString 2
     temperature <- getInt32le
