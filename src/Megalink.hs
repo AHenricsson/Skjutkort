@@ -201,14 +201,6 @@ readCard cardFile shotFile lane cardNr = do
         shotBytes = B.take (fromIntegral bytesPerCard) $ B.drop (fromIntegral offset) $ shotsBytes -- TODO: Äter det här onödigt mycket minne?
     return $ runGet (getCard lane cardNr) shotBytes
 
---findCard :: [CardInfo] -> Int -> Int -> Maybe Card
---findCard cards cardNr laneNr = 
-    --let cardInfo = find (\cardInfo -> cardInfoCardNr cardInfo == cardNr && cardInfoLane cardInfo == laneNr) cards
-    --in case cardInfo of
-        --Nothing -> Nothing
-        --Just cardInfo -> Just $ Card (cardInfoLane cardInfo) (cardInfoCardNr cardInfo) (cardInfoPos cardInfo) (cardInfoData cardInfo)
-
-
 getCardInfo :: Get CardInfo
 getCardInfo = do
     cardNr <- getInt16le
