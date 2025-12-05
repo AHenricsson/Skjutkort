@@ -114,6 +114,8 @@ createSeriesImg fontFamily offset width shots = do
         scaleFactor = 200/(boxSizemm shots)
         showBlack = ((sqrt 2) * size) > sizeBlack
         shotColour = if showBlack then (PDF.Rgb 0.67 0.67 0.67) else PDF.black
+        shotNumberColour = if showBlack then (PDF.black) else PDF.white
+        shotNumberOffset shot = if (shotNr shot) < 10 then 5 else 10 
         font = PDFFont fontFamily 20
         smallFont = PDFFont fontFamily 12
     -- Draw grid
@@ -140,6 +142,8 @@ createSeriesImg fontFamily offset width shots = do
     setStrokeAlpha 0.75
     fillColor shotColour
     mapM (\shot -> PDF.fill $ Circle (100+(fst offset) + scaleFactor*(x shot)) (100+(snd offset) + scaleFactor*(y shot)) (scaleFactor*calibre*0.5)) shots
+    fillColor shotNumberColour
+    mapM (\shot -> drawText $ PDF.text font (100+(fst offset) + scaleFactor*(x shot)-shotNumberOffset shot) (100+(snd offset) + scaleFactor*(y shot)-7.5) (pack $ show $ shotNr shot)) shots
     setStrokeAlpha 0.5
     strokeColor PDF.white
     mapM_ (\shot -> PDF.stroke $ Circle (100+(fst offset) + scaleFactor*(x shot)) (100+(snd offset) + scaleFactor*(y shot)) (scaleFactor*calibre*0.5)) shots
