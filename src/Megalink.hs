@@ -94,7 +94,7 @@ data Shot = Shot {
     integerScore :: Int, -- Not part of file format
     temperature :: Int32,
     shotNumber :: Int32,
-    timestamp :: Timestamp, -- TODO: add timestamp format
+    timestamp :: Timestamp,
     time :: Int32, -- In hundreths of something?
     match :: Bool, -- encoded in file as 01 01 = sighters, 02 02 = match
     pressure :: (Int8, Int8, Int8, Int8),
